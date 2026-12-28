@@ -1,3 +1,4 @@
+
 const cover = document.getElementById("cover");
 const quizArea = document.getElementById("quizArea");
 const fileInput = document.getElementById("fileInput");
@@ -11,22 +12,17 @@ const answerEl = document.getElementById("answer");
 const feedbackEl = document.getElementById("feedback");
 const scoreEl = document.getElementById("score");
 
-const submitBtn = document.getElementById("submitBtn");
-const nextBtn = document.getElementById("nextBtn");
+const actionBtn = document.getElementById("actionBtn");
 const saveBtn = document.getElementById("saveBtn");
-const reviewBtn = document.getElementById("reviewBtn");
 const endArea = document.getElementById("endArea");
 
-const questionImage =
-  document.getElementById("questionImage");
+const reviewBtn = document.getElementById("reviewBtn");
 
 let words = [];
 let remaining = [];
 let current = null;
-
 let correct = 0;
 let answered = false;
-
 let wrongSet = new Map();
 
 /* ---------- 表紙 ---------- */
@@ -37,8 +33,7 @@ startBtn.onclick = () => {
 };
 
 continueBtn.onclick = () => {
-  const saved =
-    localStorage.getItem("quizState");
+  const saved = localStorage.getItem("quizState");
 
   if (!saved) {
     alert("続きデータがありません");
@@ -55,9 +50,7 @@ continueBtn.onclick = () => {
   startQuiz();
 };
 
-restartBtn.onclick = () => {
-  location.reload();
-};
+restartBtn.onclick = () => location.reload();
 
 /* ---------- CSV読み込み ---------- */
 
@@ -69,24 +62,14 @@ fileInput.addEventListener("change", e => {
   const reader = new FileReader();
 
   reader.onload = () => {
-
     words = reader.result
-      .split(/\r?\n/)
-      .filter(line => line.trim())
-      .map(line => {
-        const cols = line.split(",");
-
-        return [
-          cols[0]?.trim() || "", // 英単語
-          cols[1]?.trim() || "", // 意味
-          cols[2]?.trim() || ""  // 画像
-        ];
-      });
+      .split("\n")
+      .map(l => l.trim())
+      .filter(l => l)
+      .map(l => l.split(","));
 
     remaining = [...words];
-
     correct = 0;
-
     wrongSet.clear();
 
     startQuiz();
@@ -95,7 +78,7 @@ fileInput.addEventListener("change", e => {
   reader.readAsText(file, "UTF-8");
 });
 
-/* ---------- クイズ開始 ---------- */
+/* ---------- クイズ ---------- */
 
 function startQuiz() {
   cover.style.display = "none";
@@ -105,257 +88,166 @@ function startQuiz() {
   nextQuestion();
 }
 
-/* ---------- 次の問題 ---------- */
-
 function nextQuestion() {
-
   if (remaining.length === 0) {
     finishQuiz();
     return;
   }
 
-  current =
-    remaining[
-      Math.floor(
-        Math.random() * remaining.length
-      )
-    ];
+  current = remaining[Math.floor(Math.random() * remaining.length)];
 
   answered = false;
 
-  questionEl.textContent =
-    "意味: " + current[1];
+  actionBtn.textContent = "答える";
 
-  /* 画像 */
-
-  if (current[2]) {
-    questionImage.src = current[2];
-    questionImage.style.display = "block";
-  } else {
-    questionImage.style.display = "none";
-  }
+  questionEl.textContent = "意味: " + current[1];
 
   answerEl.value = "";
-
   feedbackEl.textContent = "";
 
-  scoreEl.textContent =
-    `正解: ${correct}`;
+  scoreEl.textContent = `正解: ${correct}`;
 
   answerEl.focus();
 
   saveState();
 }
 
-/* ---------- 正規化 ---------- */
-
-function normalize(str) {
-  return str
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/* ---------- カッコ対応 ---------- */
-
-function generatePatterns(str) {
-
-  let results = [str];
-
-  const matches =
-    [...str.matchAll(/\(.*?\)/g)];
-
-  matches.forEach(match => {
-
-    const full = match[0];
-
-    const inside =
-      full.slice(1, -1);
-
-    const next = [];
-
-    results.forEach(r => {
-
-      next.push(
-        r.replace(full, "")
-      );
-
-      next.push(
-        r.replace(full, inside)
-      );
-
-    });
-
-    results = next;
-
-  });
-
-  return [
-    ...new Set(
-      results.map(r =>
-        normalize(
-          r.replace(/\(~\)/g, "~")
-        )
-      )
-    )
-  ];
-}
-
-/* ---------- 判定 ---------- */
+/* ---------- 答え判定 ---------- */
 
 function checkAnswer() {
-
   if (answered) return;
 
-  const user =
-    normalize(answerEl.value);
+  const normalize = str =>
+    str
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
 
-  const answer =
-    normalize(current[0]);
+  const user = normalize(answerEl.value);
 
-  const patterns =
-    generatePatterns(answer);
+  const rawAnswer = normalize(current[0]);
+
+  // 全パターン生成
+  function generatePatterns(str) {
+    let results = [str];
+
+    const matches = [...str.matchAll(/\(.*?\)/g)];
+
+    matches.forEach(match => {
+      const full = match[0];
+      const inside = full.slice(1, -1);
+
+      const newResults = [];
+
+      results.forEach(r => {
+        // カッコごと削除
+        newResults.push(r.replace(full, ""));
+
+        // 中身だけ残す
+        newResults.push(r.replace(full, inside));
+      });
+
+      results = newResults;
+    });
+
+    return [
+      ...new Set(
+        results.map(r =>
+          normalize(
+            r.replace(/\(~\)/g, "~")
+          )
+        )
+      )
+    ];
+  }
+
+  const patterns = generatePatterns(rawAnswer);
 
   if (patterns.includes(user)) {
-
     correct++;
 
-    remaining =
-      remaining.filter(
-        w => w !== current
-      );
+    remaining = remaining.filter(w => w !== current);
 
-    feedbackEl.textContent =
-      "正解！🎉";
-
+    feedbackEl.textContent = "正解！🎉";
   } else {
-
     feedbackEl.textContent =
       `不正解 ❌（正解: ${current[0]}）`;
 
-    wrongSet.set(
-      current[0],
-      current[1]
-    );
-
+    wrongSet.set(current[0], current[1]);
   }
 
   answered = true;
 
-  scoreEl.textContent =
-    `正解: ${correct}`;
+  // 同じボタンを次へに変更
+  actionBtn.textContent = "次へ";
 
   saveState();
 }
 
-/* ---------- ボタン ---------- */
+/* ---------- 統合ボタン ---------- */
 
-submitBtn.onclick =
-  checkAnswer;
-
-nextBtn.onclick =
-  nextQuestion;
-
-/* ---------- Enter ---------- */
-
-answerEl.addEventListener(
-  "keydown",
-  e => {
-
-    if (e.key !== "Enter")
-      return;
-
-    if (answered) {
-      nextQuestion();
-    } else {
-      checkAnswer();
-    }
-
+actionBtn.onclick = () => {
+  if (answered) {
+    nextQuestion();
+  } else {
+    checkAnswer();
   }
-);
+};
+
+answerEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    answered ? nextQuestion() : checkAnswer();
+  }
+});
 
 /* ---------- 終了 ---------- */
 
 function finishQuiz() {
+  questionEl.textContent = "終了！";
 
-  questionEl.textContent =
-    "終了！";
+  feedbackEl.textContent = "お疲れさまでした";
 
-  questionImage.style.display =
-    "none";
+  endArea.style.display = "flex";
 
-  feedbackEl.textContent =
-    "お疲れさまでした";
-
-  endArea.style.display =
-    "flex";
-
-  localStorage.removeItem(
-    "quizState"
-  );
+  localStorage.removeItem("quizState");
 }
 
-/* ---------- 復習 ---------- */
+/* ---------- 間違えた問題だけ復習 ---------- */
 
 reviewBtn.onclick = () => {
-
-  remaining =
-    Array.from(
-      wrongSet.entries()
-    ).map(
-      ([en, jp]) =>
-        [en, jp, ""]
-    );
+  remaining = Array.from(wrongSet.entries()).map(([en, jp]) => [en, jp]);
 
   correct = 0;
 
   wrongSet.clear();
 
-  endArea.style.display =
-    "none";
+  endArea.style.display = "none";
 
   nextQuestion();
 };
 
-/* ---------- 間違い保存 ---------- */
+/* ---------- 保存 ---------- */
 
 saveBtn.onclick = () => {
-
   if (wrongSet.size === 0) {
-
-    alert(
-      "保存する単語がありません"
-    );
-
+    alert("保存する単語がありません");
     return;
   }
 
   let csv = "";
 
-  wrongSet.forEach(
-    (jp, en) => {
+  wrongSet.forEach((jp, en) => {
+    csv += `${en},${jp}\n`;
+  });
 
-      csv +=
-        `${en},${jp}\n`;
+  const blob = new Blob([csv], { type: "text/csv" });
 
-    }
-  );
+  const url = URL.createObjectURL(blob);
 
-  const blob =
-    new Blob(
-      [csv],
-      { type: "text/csv" }
-    );
-
-  const url =
-    URL.createObjectURL(blob);
-
-  const a =
-    document.createElement("a");
+  const a = document.createElement("a");
 
   a.href = url;
-  a.download =
-    "wrong_words.csv";
+  a.download = "wrong_words.csv";
 
   a.click();
 
@@ -365,24 +257,36 @@ saveBtn.onclick = () => {
 /* ---------- 続き保存 ---------- */
 
 function saveState() {
-
   const data = {
-
     words,
-
     remaining,
-
     correct,
-
-    wrongSet:
-      Array.from(
-        wrongSet.entries()
-      )
-
+    wrongSet: Array.from(wrongSet.entries())
   };
 
-  localStorage.setItem(
-    "quizState",
-    JSON.stringify(data)
-  );
+  localStorage.setItem("quizState", JSON.stringify(data));
 }
+
+/* ---------- ダークモード ---------- */
+
+const themeToggle = document.getElementById("themeToggle");
+
+let currentTheme = localStorage.getItem("appTheme") || "light";
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", currentTheme);
+
+  themeToggle.textContent =
+    currentTheme === "dark" ? "☀️" : "🌙";
+}
+
+themeToggle.onclick = () => {
+  currentTheme =
+    currentTheme === "light" ? "dark" : "light";
+
+  localStorage.setItem("appTheme", currentTheme);
+
+  applyTheme();
+};
+
+applyTheme();
