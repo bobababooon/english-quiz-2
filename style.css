@@ -1,9 +1,10 @@
+
 /* ---------- ベース ---------- */
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, Helvetica, Arial, sans-serif;
   background: linear-gradient(180deg, #eaf2ff, #f7faff);
   color: #111;
 }
@@ -16,12 +17,12 @@ button {
   background: linear-gradient(180deg, #5fa8ff, #3f8cff);
   color: white;
   cursor: pointer;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
 
 button:active {
   transform: scale(0.96);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.15);
 }
 
 input {
@@ -41,8 +42,8 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 110px;
   gap: 24px;
+  padding-top: 110px;
 }
 
 #cover h1 {
@@ -57,45 +58,42 @@ input {
   max-width: 520px;
   margin: 40px auto;
   padding: 24px;
+  padding-bottom: 100px;
   background: white;
   border-radius: 20px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
 #question {
   font-size: 22px;
   margin-bottom: 16px;
-  font-weight: bold;
 }
-
-/* ---------- 画像 ---------- */
-
-#imageArea {
-  text-align: center;
-  margin-bottom: 18px;
-}
-
-#questionImage {
-  display: none;
-  max-width: 100%;
-  max-height: 260px;
-  border-radius: 14px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-}
-
-/* ---------- ボタン ---------- */
 
 .buttons {
   display: flex;
-  gap: 12px;
+  justify-content: center;
   margin-top: 12px;
 }
 
-.buttons button {
-  flex: 1;
+/* ---------- 統合ボタン ---------- */
+
+#actionBtn {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: 520px;
+  min-height: 75px;
+  font-size: 24px;
+  border-radius: 16px;
+  z-index: 900;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
 
-/* ---------- 結果 ---------- */
+#actionBtn:active {
+  transform: translateX(-50%) scale(0.96);
+}
 
 #feedback {
   margin-top: 16px;
@@ -107,7 +105,7 @@ input {
   font-size: 16px;
 }
 
-/* ---------- 終了 ---------- */
+/* ---------- 終了エリア ---------- */
 
 #endArea {
   display: none;
@@ -116,24 +114,57 @@ input {
   flex-wrap: wrap;
 }
 
-#endArea button {
-  flex: 1;
-  min-width: 150px;
+/* ---------- ダークモード ---------- */
+
+[data-theme="dark"] body {
+  background: linear-gradient(180deg, #101827, #182438);
+  color: #f1f5f9;
 }
 
-/* ---------- スマホ ---------- */
+[data-theme="dark"] #quizArea {
+  background: #243247;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] input {
+  background: #172337;
+  color: #ffffff;
+  border-color: #46566d;
+}
+
+[data-theme="dark"] input::placeholder {
+  color: #aaaaaa;
+}
+
+/* ---------- ダークモード切り替え ---------- */
+
+.theme-toggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 1000;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 23px;
+}
+
+/* ---------- iPad・スマホ対応 ---------- */
+
+@media (min-width: 700px) {
+  #quizArea {
+    margin: 40px auto;
+  }
+
+  #actionBtn {
+    min-height: 85px;
+    font-size: 26px;
+  }
+}
 
 @media (max-width: 600px) {
   #quizArea {
-    margin: 15px;
-    padding: 18px;
-  }
-
-  #question {
-    font-size: 20px;
-  }
-
-  button {
-    font-size: 16px;
+    margin: 20px 12px;
   }
 }
