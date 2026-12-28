@@ -178,7 +178,6 @@ function checkAnswer() {
 
   answered = true;
 
-  // 同じボタンを次へに変更
   actionBtn.textContent = "次へ";
 
   saveState();
