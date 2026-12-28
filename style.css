@@ -69,7 +69,7 @@ input {
   margin-bottom: 16px;
 }
 
-/* ---------- 統合ボタン ---------- */
+/* ---------- 回答・次へボタン ---------- */
 
 .buttons {
   position: fixed;
@@ -157,7 +157,7 @@ input {
   font-size: 23px;
 }
 
-/* ---------- スマホ・iPad対応 ---------- */
+/* ---------- iPad・スマホ対応 ---------- */
 
 @media (min-width: 700px) {
   #quizArea {
@@ -174,4 +174,15 @@ input {
   #quizArea {
     margin: 20px 12px;
   }
+}
+
+/* ---------- iOS ダブルタップ拡大防止 ---------- */
+
+html {
+  touch-action: manipulation;
+}
+
+button,
+input {
+  touch-action: manipulation;
 }
